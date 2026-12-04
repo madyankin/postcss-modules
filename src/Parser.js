@@ -62,15 +62,16 @@ export default class Parser {
 
 		const exports = await this.pathFetcher(file, relativeTo, childDependencyPath);
 
-		try {
-			importNode.each((decl) => {
-				if (decl.type == "decl") {
-					this.translations[decl.prop] = exports[decl.value];
+		importNode.each((decl) => {
+			if (decl.type == "decl") {
+				if (!Object.hasOwn(exports, decl.value)) {
+					throw decl.error(
+						`No export "${decl.value}" in ${file} (imported by ${relativeTo})`,
+					);
 				}
-			});
-			importNode.remove();
-		} catch (err) {
-			console.log(err);
-		}
+				this.translations[decl.prop] = exports[decl.value];
+			}
+		});
+		importNode.remove();
 	}
 }
