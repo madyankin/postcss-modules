@@ -26,11 +26,12 @@ export async function resolveImport({
 
 	const relativeDir = path.dirname(relativeTo);
 	const sourcePath = resolvedByUser || path.resolve(relativeDir, request);
-	let filePath = resolvedByUser || path.resolve(path.resolve(root, relativeDir), request);
+	const filePath = resolvedByUser || path.resolve(path.resolve(root, relativeDir), request);
 
 	if (!useFileResolve && request[0] !== "." && !path.isAbsolute(request)) {
 		try {
-			filePath = resolveModule(request);
+			const resolved = resolveModule(request);
+			return { filePath: resolved, sourcePath: resolved };
 		} catch {
 			// Keep the path-based fallback when Node cannot resolve the request.
 		}

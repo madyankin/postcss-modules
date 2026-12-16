@@ -83,6 +83,29 @@ describe("FileSystemLoader compatibility", () => {
 		expect(loader.dependencies).toEqual([dependency]);
 	});
 
+	it("resolves nested relative imports from the Node-resolved stylesheet", async () => {
+		const entry = writeCSS(directory, "entry");
+		const specifier = "istanbul-reports/lib/html/assets/base.css";
+		const dependency = require.resolve(specifier);
+		const nested = path.join(path.dirname(dependency), "nested.css");
+		const sources = new Map([
+			[dependency, '.outer { composes: nested from "./nested.css"; }'],
+			[nested, ".nested {}"],
+		]);
+		const loader = new FileSystemLoader("/", makePlugins(), undefined, {
+			readFile(filename, _encoding, callback) {
+				if (!sources.has(filename))
+					return callback(new Error(`Unexpected file: ${filename}`));
+				callback(null, sources.get(filename));
+			},
+		});
+
+		await expect(loader.fetch(specifier, entry, "A")).resolves.toEqual({
+			outer: "_outer _nested",
+		});
+		expect(loader.dependencies).toEqual([nested, dependency]);
+	});
+
 	it("processes a duplicate import once and returns cached tokens", async () => {
 		const entry = writeCSS(directory, "entry");
 		const dependency = writeCSS(directory, "dependency");

@@ -79,7 +79,7 @@ it("uses Node resolution for a bare specifier", async () => {
 		}),
 	).resolves.toEqual({
 		filePath: "/node_modules/package/styles.css",
-		sourcePath: path.resolve("/project", "package/styles.css"),
+		sourcePath: "/node_modules/package/styles.css",
 	});
 	expect(resolveModule).toHaveBeenCalledWith("package/styles.css");
 });
